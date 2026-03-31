@@ -1,0 +1,18 @@
+[package]
+name = "causality-mcp-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Embedded storage for causality-mcp (sled-backed event and index persistence)."
+readme = "README.md"
+
+[dependencies]
+bincode.workspace = true
+serde.workspace = true
+sled.workspace = true
+
+causality-mcp-types.workspace = true

@@ -1,0 +1,7 @@
+target
+target-*
+.git
+.github
+.causality-index
+**/*.log
+**/*.db

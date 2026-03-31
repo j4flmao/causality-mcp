@@ -1,0 +1,21 @@
+[package]
+name = "causality-mcp-ingest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Log ingestion for causality-mcp (format detection, parsing, Docker and local sources)."
+readme = "README.md"
+
+[dependencies]
+chrono.workspace = true
+glob.workspace = true
+regex.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+
+causality-mcp-storage.workspace = true
+causality-mcp-types.workspace = true

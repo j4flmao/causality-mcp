@@ -1,0 +1,74 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/types",
+    "crates/ingest",
+    "crates/storage",
+    "crates/causal-engine",
+    "crates/mcp-server",
+]
+
+[workspace.package]
+version     = "0.1.0"
+edition     = "2021"
+rust-version = "1.94"
+license     = "MIT"
+homepage    = "https://github.com/j4flmao/causality-mcp"
+repository  = "https://github.com/j4flmao/causality-mcp"
+authors     = ["j4flmao <github@users.noreply.github.com>"]
+
+[workspace.dependencies]
+# Async runtime
+tokio       = { version = "1.37.0", features = ["full"] }
+
+# Parsing
+nom         = "7"
+logos       = "0.14"
+
+# Parallelism
+rayon       = "1"
+
+# Graph
+petgraph    = "0.6"
+
+# Storage
+sled        = "0.34"
+dashmap     = "5"
+bloomfilter = "1"
+
+# Serialization
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+bincode     = "1"
+toml        = "0.8.12"
+
+# Error handling
+thiserror   = "1"
+anyhow      = "1"
+
+# Utilities
+smallvec    = { version = "1", features = ["union"] }
+glob        = "0.3"
+chrono      = { version = "0.4", features = ["serde"] }
+regex       = "1"
+tracing     = "0.1"
+tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
+
+# Workspace crates (needed for crates.io publishing: path deps must include a version)
+causality-mcp-types = { path = "crates/types", version = "0.1.0" }
+causality-mcp-storage = { path = "crates/storage", version = "0.1.0" }
+causality-mcp-ingest = { path = "crates/ingest", version = "0.1.0" }
+causality-mcp-causal-engine = { path = "crates/causal-engine", version = "0.1.0" }
+causality-mcp-server = { path = "crates/mcp-server", version = "0.1.0" }
+
+# Dev / bench
+criterion   = { version = "0.5", features = ["html_reports"] }
+
+[profile.release]
+lto         = true
+codegen-units = 1
+opt-level   = 3
+
+[profile.bench]
+inherits    = "release"
+debug       = true    # keep symbols for flamegraphs

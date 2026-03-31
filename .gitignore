@@ -1,0 +1,6 @@
+/target
+/.causality-index
+Cargo.lock
+*.log
+lcov.info
+/target-*

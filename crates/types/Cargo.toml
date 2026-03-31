@@ -1,0 +1,17 @@
+[package]
+name = "causality-mcp-types"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Shared core types for the causality-mcp workspace."
+readme = "README.md"
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

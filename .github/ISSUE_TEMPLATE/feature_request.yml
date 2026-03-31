@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a new log format, MCP tool, or capability
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feature?
+      options:
+        - New log format parser
+        - New MCP tool
+        - Performance improvement
+        - Configuration option
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the use case. What are you trying to do that you cannot do today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work?
+    validations:
+      required: true
+
+  - type: textarea
+    id: format-example
+    attributes:
+      label: If requesting a new log format — example lines
+      description: Include at least 5 representative lines including edge cases.
+      render: text

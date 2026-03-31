@@ -1,0 +1,87 @@
+# causality.toml — causality-mcp configuration
+# Place this file in the working directory or pass --config /path/to/this/file
+
+[ingest]
+# Maximum events buffered in memory before flushing to sled.
+# Higher values improve throughput at the cost of memory.
+buffer_size = 100_000
+
+# Bloom filter false-positive rate.
+# 0.001 = 0.1% — roughly 1 in 1000 unique events incorrectly skipped.
+# Lower rates use more memory. Range: 0.0001 to 0.01.
+bloom_fp_rate = 0.001
+
+# Number of parallel ingestion threads.
+# 0 = use all logical cores (recommended).
+threads = 0
+
+# Maximum single log line length in bytes. Lines exceeding this are truncated.
+max_line_bytes = 65_536
+
+[storage]
+# Directory where sled stores index files.
+# Relative to the working directory.
+path = ".causality-index"
+
+# Maximum index size in MB before oldest events are evicted (LRU).
+# Set to 0 to disable eviction (index grows unboundedly).
+max_size_mb = 2048
+
+# Number of active traces to keep in the dashmap hot cache.
+hot_cache_entries = 10_000
+
+[correlation]
+# Maximum wall-clock difference in milliseconds between two events
+# to consider them causally related (handles clock skew across services).
+max_clock_skew_ms = 500
+
+# Fields tried in order to find the trace / request ID.
+# First field present in an event wins.
+trace_id_fields = [
+    "trace_id",
+    "request_id",
+    "req_id",
+    "x-request-id",
+    "traceId",
+    "X-B3-TraceId",
+    "uber-trace-id",
+    "traceparent",
+]
+
+# Fields tried in order to find the originating service name.
+service_fields = [
+    "service",
+    "app",
+    "source",
+    "component",
+    "logger",
+]
+
+[formats.nginx]
+# Positional field overrides for non-standard nginx log_format directives.
+# Positions are 1-indexed after splitting on whitespace.
+# Uncomment and adjust if your nginx format differs from the default.
+# field_positions = { trace_id = 9, user = 2 }
+
+# [formats.custom]
+# Uncomment and configure to support a custom log format.
+#
+# Named capture group regex. Recognized group names:
+#   timestamp, level, service, trace_id, message
+# All other named groups become entries in the event's fields array.
+#
+# pattern = '''(?x)
+#     (?P<timestamp>\d{4}-\d{2}-\d{2}\ \d{2}:\d{2}:\d{2})
+#     \ \[(?P<service>[^\]]+)\]
+#     \ (?P<level>DEBUG|INFO|WARN|ERROR)
+#     (?:\ (?P<trace_id>[a-f0-9-]{36}))?
+#     \ (?P<message>.+)
+# '''
+#
+# strftime format string for the timestamp capture group.
+# See: https://docs.rs/chrono/latest/chrono/format/strftime/index.html
+# timestamp_format = "%Y-%m-%d %H:%M:%S"
+#
+# Substring that must appear in the first 256 bytes for auto-detection.
+# Leave empty or omit to never auto-detect (use format = "custom" explicitly).
+# detect_prefix = "MY_APP_PREFIX"

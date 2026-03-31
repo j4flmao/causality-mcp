@@ -1,0 +1,18 @@
+[package]
+name = "causality-mcp-causal-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+description = "Causal analysis engine for causality-mcp (DAG, Lamport clocks, exports)."
+readme = "README.md"
+
+[dependencies]
+petgraph.workspace = true
+regex.workspace = true
+
+causality-mcp-storage.workspace = true
+causality-mcp-types.workspace = true

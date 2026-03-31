@@ -1,0 +1,49 @@
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y ca-certificates openssh-client tzdata && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /var/log/remote /keys
+RUN cat > /usr/local/bin/ssh-log-mirror.sh << 'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+SSH_HOST="${SSH_HOST:-}"
+SSH_USER="${SSH_USER:-root}"
+SSH_PORT="${SSH_PORT:-22}"
+SSH_IDENTITY_FILE="${SSH_IDENTITY_FILE:-/keys/id_ed25519}"
+SSH_ROOTS="${SSH_ROOTS:-/var/log /opt /srv/logs /app/logs}"
+SSH_LIMIT="${SSH_LIMIT:-30}"
+SSH_INTERVAL_SECS="${SSH_INTERVAL_SECS:-10}"
+if [ -z "$SSH_HOST" ]; then
+  echo "SSH_HOST is empty; sleeping"
+  exec sleep infinity
+fi
+if [ ! -f "$SSH_IDENTITY_FILE" ]; then
+  echo "SSH_IDENTITY_FILE not found: $SSH_IDENTITY_FILE"
+  exec sleep infinity
+fi
+cp "$SSH_IDENTITY_FILE" /tmp/mirror_key
+chmod 600 /tmp/mirror_key
+touch /tmp/known_hosts
+base_ssh=(ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/known_hosts -o GlobalKnownHostsFile=/dev/null -i /tmp/mirror_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST")
+while true; do
+  sq() { printf "'%s'" "$(printf "%s" "$1" | sed "s/'/'\\\\''/g")"; }
+  list_cmd="for d in $SSH_ROOTS; do if [ -d \"\$d\" ]; then find \"\$d\" -type f \\( -name \"*.log\" -o -name \"*.log.*\" -o -name \"*.json\" -o -name \"*.ndjson\" -o -name \"syslog\" -o -name \"messages\" \\) -print 2>/dev/null; fi; done | sort -u | head -n $SSH_LIMIT"
+  paths="$("${base_ssh[@]}" "sh -c $(sq "$list_cmd")" 2>/var/log/remote/ssh_list.err || true)"
+  : > /var/log/remote/index.txt
+  if [ -n "$paths" ]; then
+    while IFS= read -r p; do
+      [ -z "$p" ] && continue
+      h="$(printf '%s' "$p" | sha256sum | cut -c1-16)"
+      printf '%s\t%s\n' "$h" "$p" >> /var/log/remote/index.txt
+      p_q="$(sq "$p")"
+      "${base_ssh[@]}" "sh -c $(sq "tail -n 200 -- $p_q 2>/dev/null || true")" > "/var/log/remote/${h}.log" 2>/var/log/remote/ssh_tail.err || true
+    done << EOF
+$paths
+EOF
+  fi
+  echo "mirrored $(wc -l < /var/log/remote/index.txt | tr -d ' ') files from $SSH_USER@$SSH_HOST:$SSH_PORT"
+  sleep "$SSH_INTERVAL_SECS"
+done
+SH
+RUN sed -i 's/\r$//' /usr/local/bin/ssh-log-mirror.sh
+RUN chmod +x /usr/local/bin/ssh-log-mirror.sh
+ENTRYPOINT ["bash","/usr/local/bin/ssh-log-mirror.sh"]
